@@ -1,0 +1,37 @@
+{
+	"schemaVersion": 1,
+	"id": "blubcats_furniture",
+	"version": "${version}",
+	"name": "Blubcats Furniture",
+	"description": "Its about whoppers",
+	"authors": [
+		"DaBlubcat"
+	],
+	"contact": {
+		"homepage": "https://fabricmc.net/",
+		"sources": "https://github.com/FabricMC/fabric-example-mod"
+	},
+	"license": "All Rights Reserved",
+	"icon": "assets/blubcats_furniture/icon.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": [
+			"org.dablubcat.blubcats_furniture.BlubcatsFurniture"
+		],
+		"client": [
+			"org.dablubcat.blubcats_furniture.BlubcatsFurnitureClient"
+		],
+		"fabric-datagen": [
+			"org.dablubcat.blubcats_furniture.BlubcatsFurnitureDataGenerator"
+		]
+	},
+	"mixins": [
+		"blubcats_furniture.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.18.4",
+		"minecraft": "~1.20.1",
+		"java": ">=17",
+		"fabric-api": "*"
+	}
+}
