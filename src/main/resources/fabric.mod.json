@@ -1,8 +1,8 @@
 {
 	"schemaVersion": 1,
-	"id": "blubcats_furniture",
+	"id": "etb_mc",
 	"version": "${version}",
-	"name": "Blubcats Furniture",
+	"name": "Escape the Backrooms Minecraft",
 	"description": "Its about whoppers",
 	"authors": [
 		"DaBlubcat"
@@ -12,21 +12,21 @@
 		"sources": "https://github.com/FabricMC/fabric-example-mod"
 	},
 	"license": "All Rights Reserved",
-	"icon": "assets/blubcats_furniture/icon.png",
+	"icon": "assets/etb_mc/icon.png",
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			"org.dablubcat.blubcats_furniture.BlubcatsFurniture"
+			"org.dablubcat.etb_mc.ETBMC"
 		],
 		"client": [
-			"org.dablubcat.blubcats_furniture.BlubcatsFurnitureClient"
+			"org.dablubcat.etb_mc.ETBMCClient"
 		],
 		"fabric-datagen": [
-			"org.dablubcat.blubcats_furniture.BlubcatsFurnitureDataGenerator"
+			"org.dablubcat.etb_mc.ETBMCDataGenerator"
 		]
 	},
 	"mixins": [
-		"blubcats_furniture.mixins.json"
+		"etb_mc.mixins.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.18.4",
