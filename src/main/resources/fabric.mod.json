@@ -21,6 +21,9 @@
 		"client": [
 			"org.dablubcat.etb_mc.ETBMCClient"
 		],
+		"server": [
+			"org.dablubcat.etb_mc.ETBMCServer"
+		],
 		"fabric-datagen": [
 			"org.dablubcat.etb_mc.ETBMCDataGenerator"
 		]

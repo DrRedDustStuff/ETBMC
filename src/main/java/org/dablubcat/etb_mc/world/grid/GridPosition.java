@@ -1,6 +1,15 @@
 package org.dablubcat.etb_mc.world.grid;
 
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.ChunkPos;
+import org.dablubcat.etb_mc.ETBMC;
+
+import java.util.Arrays;
+import java.util.Objects;
+
 public class GridPosition {
+    public static final GridPosition ZERO = new GridPosition(0,0);
+
     private int x_pos = 0;
     private int y_pos = 0;
 
@@ -22,10 +31,66 @@ public class GridPosition {
         );
     }
 
+    public GridPosition add(GridSize other) {
+        return new GridPosition(
+                this.getX() + other.getWidth(),
+                this.getY() + other.getHeight()
+        );
+    }
+
     public GridPosition add(int x, int y) {
         return new GridPosition(
                 this.getX() + x,
                 this.getY() + y
+        );
+    }
+
+    public GridPosition multiply(int x, int y) {
+        return new GridPosition(
+                this.getX() * x,
+                this.getY() * y
+        );
+    }
+
+    public BlockPos blockPosition(int y) {
+        return new BlockPos(
+                this.getX() * 8,
+                y,
+                this.getY() * 8
+        );
+    }
+
+    public static GridPosition fromChunkPosition(ChunkPos pos) {
+        return new GridPosition(
+                pos.x * 2,
+                pos.z * 2
+        );
+    }
+
+    public static GridPosition fromBlockPosition(BlockPos pos) {
+        return new GridPosition(
+                pos.getX() / 8,
+                pos.getZ() / 8
+        );
+    }
+
+    @Override
+    public String toString() {
+        return "["+ this.x_pos +":"+ this.y_pos +"]";
+    }
+
+    public static GridPosition fromString(String s) {
+        ETBMC.LOGGER.info(s);
+        if (s.isBlank()) {
+            ETBMC.LOGGER.warn("Grid position {} is blank", s);
+            return ZERO;
+        }
+        String[] XY = s.substring(1, s.length() - 1).split(":");
+        ETBMC.LOGGER.info(s.substring(1, s.length() - 1));
+        ETBMC.LOGGER.info(Arrays.toString(XY));
+        return new GridPosition(
+                !XY[0].isBlank() ? Integer.parseInt(XY[0]) : 0,
+                !XY[0].isBlank() ? Integer.parseInt(XY[1]) : 0
         );
     }
 }
