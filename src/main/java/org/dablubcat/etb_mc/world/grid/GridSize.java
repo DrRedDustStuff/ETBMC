@@ -1,6 +1,8 @@
 package org.dablubcat.etb_mc.world.grid;
 
-public class GridSize {
+import net.minecraft.util.math.BlockPos;
+
+public final class GridSize {
     private int width = 0;
     private int height = 0;
 
@@ -19,4 +21,28 @@ public class GridSize {
     public String toString() {
         return "("+this.width+", "+this.height+")";
     }
+
+    public BlockPos toBlockPosition(int y) {
+        return new BlockPos(
+                this.width*8,
+                y,
+                this.height*8
+        );
+    }
+
+    public GridSize multiply(GridSize other) {
+        return new GridSize(
+                this.width * other.width,
+                this.height * other.height
+        );
+    }
+
+    public int blockX() {
+        return this.width*8;
+    }
+    public int blockZ() {
+        return this.height*8;
+    }
+
+    public int getArea() { return this.width*this.height; }
 }

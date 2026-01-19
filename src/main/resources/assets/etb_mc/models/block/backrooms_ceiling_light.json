@@ -1,0 +1,7 @@
+{
+	"parent": "etb_mc:block/cube_bottom",
+	"textures": {
+		"side": "etb_mc:block/backrooms_ceiling_tile",
+		"bottom": "etb_mc:block/backrooms_ceiling_light"
+	}
+}

@@ -1,0 +1,8 @@
+{
+	"parent": "block/cube_bottom_top",
+	"textures": {
+		"bottom": "etb_mc:block/backrooms_wallpaper",
+		"top": "etb_mc:block/backrooms_carpet",
+		"side": "etb_mc:block/backrooms_carpet_side"
+	}
+}

@@ -2,15 +2,17 @@ package org.dablubcat.etb_mc.world.grid;
 
 import net.minecraft.entity.passive.PandaEntity;
 import org.dablubcat.etb_mc.ETBMC;
+import org.dablubcat.etb_mc.world.grid.structures.GridPath;
+import org.dablubcat.etb_mc.world.grid.structures.GridStructure;
 import org.jetbrains.annotations.NotNull;
 
 import java.sql.Array;
 import java.util.*;
 
 public class GridBuffer {
-    public class GeneratableGridDictionary {
-        private ArrayList<String> positionList;
-        private ArrayList<GridGeneratable> generatables;
+    public static class GeneratableGridDictionary<T> {
+        private final ArrayList<String> positionList;
+        private final ArrayList<T> generatables;
 
         public int size() {
             return this.positionList.size();
@@ -20,24 +22,34 @@ public class GridBuffer {
             return this.positionList.isEmpty();
         }
 
-        public GridGeneratable get(GridPosition key) {
-            return this.generatables.get(positionList.indexOf(key.toString()));
+        public T get(GridPosition key) {
+            int index = positionList.indexOf(key.toString());
+            if (index == -1) { return null; }
+            return this.generatables.get(index);
         }
 
-        public GridGeneratable put(GridPosition key, GridGeneratable value) {
+        public boolean contains(GridPosition key) {
+            return this.positionList.contains(key.toString());
+        }
+
+        public T put(GridPosition key, T value) {
             this.positionList.add(key.toString());
             this.generatables.add(value);
             return value;
         }
 
-        public GridGeneratable put(String key, GridGeneratable value) {
+        public T put(String key, T value) {
             this.positionList.add(key);
             this.generatables.add(value);
             return value;
         }
 
-        public GridGeneratable remove(GridPosition key) {
-            return this.generatables.remove(this.positionList.indexOf(key.toString()));
+        public T remove(GridPosition key) {
+            int index = this.positionList.indexOf(key.toString());
+            if (index == -1) { return null; }
+            T t = this.generatables.remove(index);
+            this.positionList.remove(key.toString());
+            return t;
         }
 
         public void clear() {
@@ -57,9 +69,13 @@ public class GridBuffer {
     }
 
     private final Stack<GridGeneratable> generatables;
-    private final GeneratableGridDictionary generated;
-    private final GeneratableGridDictionary claims;
+    private final GeneratableGridDictionary<GridGeneratable> generated;
+    private final GeneratableGridDictionary<ClaimedGrid> claims;
     private final GridPlane plane = new GridPlane(0,0,0,0);
+
+    public int getGeneratablesInQueue() {
+        return this.generatables.size();
+    }
 
     @Override
     public String toString() {
@@ -71,11 +87,11 @@ public class GridBuffer {
         String[] claims = generatedAndClaims[1].substring(1, generatedAndClaims[1].length() - 1).split(", ");
 
         for (String generatedPosition : generated) {
-            this.generated.put(generatedPosition, new ClaimedGrid(GridPosition.fromString(generatedPosition)));
+            this.generated.put(generatedPosition, new ClaimedGrid(GridPosition.fromString(generatedPosition), null));
         }
         for (String claimedPosition : claims) {
             if (Objects.equals(claimedPosition, "")) {
-                this.claims.put(claimedPosition, new ClaimedGrid(GridPosition.fromString(claimedPosition)));
+                this.claims.put(claimedPosition, new ClaimedGrid(GridPosition.fromString(claimedPosition), null));
             }
         }
     }
@@ -97,10 +113,31 @@ public class GridBuffer {
         return this.generated.get(position);
     }
 
+    /*
+     remove the claimer of the claim at the provided position
+    */
+    public void removeClaimer(GridPosition position) {
+        GridGeneratable generatable = getClaimer(position);
+        for (Object claim_raw : collectClaims(generatable)) {
+            if (claim_raw == null) { continue; }
+            ClaimedGrid claim = (ClaimedGrid) claim_raw;
+            this.claims.remove(claim.position);
+        }
+        try {
+            this.generatables.remove(generatable);
+        } catch (Exception e) {
+            ETBMC.LOGGER.warn("could not remove at {}", generatable.position);
+        }
+    }
+
+    public Object[] collectClaims(GridGeneratable generatable) {
+        return generatable.personalClaims.toArray();
+    }
+
     public GridBuffer() {
         this.generatables = new Stack<>();
-        this.generated = new GeneratableGridDictionary();
-        this.claims = new GeneratableGridDictionary();
+        this.generated = new GeneratableGridDictionary<>();
+        this.claims = new GeneratableGridDictionary<>();
     }
 
     public GridGeneratable addGenerated(GridGeneratable generated) {
@@ -108,26 +145,50 @@ public class GridBuffer {
         return generated;
     }
 
-    public void claimAt(GridPosition position) {
-        this.claims.put(position, new ClaimedGrid(position));
+    public void claimAt(GridPosition position, GridGeneratable claimer) {
+        ClaimedGrid claim = new ClaimedGrid(position, claimer);
+        this.claims.put(position, claim);
+        claimer.personalClaims.add(claim);
         ETBMC.LOGGER.info("Claimed at {} -", position);
     }
 
-    public void claimArea(GridPosition origin, GridSize size) {
-        for (int iy = 0; iy < size.getHeight(); iy++) {
-            for (int ix = 0; ix < size.getWidth(); ix++) {
-                claimAt(origin.add(ix, iy));
+    public boolean isClaimed(GridPosition position) {
+        return this.claims.get(position) != null;
+    }
+
+    public GridGeneratable getClaimer(GridPosition position) {
+        return this.claims.get(position).claimer;
+    }
+
+    public boolean claimArea(GridPosition origin, GridSize size, GridGeneratable claimer) {
+        int iy;
+        int ix;
+        for (iy = 0; iy < size.getHeight(); iy++) {
+            for (ix = 0; ix < size.getWidth(); ix++) {
+                if (isClaimed(origin.add(ix, iy))) {
+                    /*if (getClaimer(origin.add(ix, iy)).size.getArea() > claimer.size.getArea()) {
+                        this.removeClaimer(origin.add(ix, iy));
+                        continue;
+                    }*/
+                    ETBMC.LOGGER.info("Trying to claim {} but its already claimed", origin.add(ix, iy));
+                    return false;
+                }
             }
         }
+        for (iy = 0; iy < size.getHeight(); iy++) {
+            for (ix = 0; ix < size.getWidth(); ix++) {
+                claimAt(origin.add(ix, iy), claimer);
+            }
+        }
+        return true;
     }
 
     public GridGeneratable push(GridGeneratable generatable) {
         if (generatable == null) { return null; }
-        if (this.claims.positionList.contains(generatable.position.toString())) { return null; }
+        if (!generatable.claim(this, generatable.position)) { return null; };
         if (this.generated.positionList.contains(generatable.position.toString())) { return null; }
-        this.generatables.push(generatable);
 
-        this.claimArea(generatable.getPosition(), generatable.size);
+        this.generatables.push(generatable);
 
         this.plane.upscale(generatable.getPosition());
         ETBMC.LOGGER.info("Pushed generatable in chunk {} at {}", generatable.chunk.getPos().toString(), generatable.position.toString());

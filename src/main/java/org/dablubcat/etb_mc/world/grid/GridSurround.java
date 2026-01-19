@@ -1,6 +1,6 @@
 package org.dablubcat.etb_mc.world.grid;
 
-public class GridSurround {
+public final class GridSurround {
     public GridGeneratable nw;
     public GridGeneratable n;
     public GridGeneratable ne;

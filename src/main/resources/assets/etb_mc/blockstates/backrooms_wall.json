@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "is_bottom=true": {
+      "model": "etb_mc:block/backrooms_wall_bottom"
+    },
+    "is_bottom=false": {
+      "model": "etb_mc:block/backrooms_wall"
+    }
+  }
+}

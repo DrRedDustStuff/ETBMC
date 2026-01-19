@@ -1,6 +1,6 @@
 package org.dablubcat.etb_mc.world.grid;
 
-public class GridPlane {
+public final class GridPlane {
     private int bx;
     private int by;
     private int lx;

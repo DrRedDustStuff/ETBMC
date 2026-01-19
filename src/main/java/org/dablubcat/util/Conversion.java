@@ -24,4 +24,20 @@ public class Conversion {
     public static String chunkPosString(ChunkPos chunkPos) {
         return "["+chunkPos.x+":"+chunkPos.z+"]";
     }
+
+    public static BlockPos literalChunkPosToBlockPos(ChunkPos chunkPos, int y) {
+        return new BlockPos(
+                chunkPos.x,
+                y,
+                chunkPos.z
+        );
+    }
+
+    public static BlockPos literalGridPosToBlockPos(GridPosition position, int y) {
+        return new BlockPos(
+                position.getX(),
+                y,
+                position.getY()
+        );
+    }
 }

@@ -1,0 +1,29 @@
+{
+  "variants": {
+    "h=true,v=true,is_top=false": {
+      "model": "etb_mc:block/backrooms_pitfalls_center"
+    },
+    "h=true,v=false,is_top=false": {
+      "model": "etb_mc:block/backrooms_pitfalls_h"
+    },
+    "v=true,h=false,is_top=false": {
+      "model": "etb_mc:block/backrooms_pitfalls_v"
+    },
+    "h=false,v=false,is_top=false": {
+      "model": "etb_mc:block/backrooms_pitfalls_center"
+    },
+
+    "h=true,v=true,is_top=true": {
+      "model": "etb_mc:block/backrooms_pitfalls_center_top"
+    },
+    "h=true,v=false,is_top=true": {
+      "model": "etb_mc:block/backrooms_pitfalls_h_top"
+    },
+    "v=true,h=false,is_top=true": {
+      "model": "etb_mc:block/backrooms_pitfalls_v_top"
+    },
+    "h=false,v=false,is_top=true": {
+      "model": "etb_mc:block/backrooms_pitfalls_center_top"
+    }
+  }
+}

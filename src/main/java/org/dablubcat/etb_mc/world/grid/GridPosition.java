@@ -7,7 +7,7 @@ import org.dablubcat.etb_mc.ETBMC;
 import java.util.Arrays;
 import java.util.Objects;
 
-public class GridPosition {
+public final class GridPosition {
     public static final GridPosition ZERO = new GridPosition(0,0);
 
     private int x_pos = 0;
@@ -80,17 +80,27 @@ public class GridPosition {
     }
 
     public static GridPosition fromString(String s) {
-        ETBMC.LOGGER.info(s);
         if (s.isBlank()) {
             ETBMC.LOGGER.warn("Grid position {} is blank", s);
             return ZERO;
         }
         String[] XY = s.substring(1, s.length() - 1).split(":");
-        ETBMC.LOGGER.info(s.substring(1, s.length() - 1));
-        ETBMC.LOGGER.info(Arrays.toString(XY));
         return new GridPosition(
                 !XY[0].isBlank() ? Integer.parseInt(XY[0]) : 0,
                 !XY[0].isBlank() ? Integer.parseInt(XY[1]) : 0
         );
+    }
+
+    public GridPosition normalize() {
+        return new GridPosition(
+                Integer.compare(this.x_pos, 0),
+                Integer.compare(this.y_pos, 0)
+        );
+    }
+    public int total() {
+        return this.x_pos + this.y_pos;
+    }
+    public int area() {
+        return this.x_pos * this.y_pos;
     }
 }

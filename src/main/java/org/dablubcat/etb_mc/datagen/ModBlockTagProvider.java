@@ -16,9 +16,11 @@ public class ModBlockTagProvider extends FabricTagProvider.BlockTagProvider {
 
     @Override
     protected void configure(RegistryWrapper.WrapperLookup arg) {
-        getOrCreateTagBuilder(TagAtlas.Tool.PICKAXE_MINABLE);
+        getOrCreateTagBuilder(TagAtlas.Tool.PICKAXE_MINABLE)
+                .add(ModBlocks.BACKROOMS_WALL);
 
-        getOrCreateTagBuilder(TagAtlas.Tool.NEEDS_STONE_TOOL);
+        getOrCreateTagBuilder(TagAtlas.Tool.NEEDS_STONE_TOOL)
+                .add(ModBlocks.BACKROOMS_WALL);
 
         getOrCreateTagBuilder(BlockTags.NEEDS_IRON_TOOL);
 
