@@ -1,18 +1,17 @@
 package org.dablubcat.etb_mc.world.grid;
 
 import net.fabricmc.fabric.impl.attachment.AttachmentPersistentState;
+import net.minecraft.block.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.PersistentState;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
 import org.dablubcat.etb_mc.ETBMC;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Random;
+import java.util.*;
 
 import org.dablubcat.etb_mc.ETBMCData;
 import org.dablubcat.util.Conversion;
@@ -28,7 +27,7 @@ public class GridGenerator {
     private final Random random;
     private ArrayList<String> chunk_list;
     private final GridBuffer buffer;
-    private final GridGeneratable[] pool;
+    public final GridGeneratable[] pool;
 
     private final int batch_size;
 
@@ -59,13 +58,7 @@ public class GridGenerator {
 
     private float totalWeight = 0;
 
-    public GridGeneratable selectNextGeneratable(GridPosition position, WorldChunk chunk) {
-        float weight_multiplier = position
-                .normalize() // give back -1 0 or 1 for x and y
-                .multiply(-1, -1) // invert
-                .add(1,1) // give back 0 1 or 2 for x and y
-                .total() * 0.5f; // add x and y AND multiply by 0.5 for 0, 0.5, 1, 1.5 or 2
-
+    public GeneratableEntry selectNextGeneratable(GridPosition position) {
         if (totalWeight == 0) {
             for (GridGeneratable generatable : this.pool) {
                 if (generatable.getWeight() < 0) {
@@ -73,8 +66,7 @@ public class GridGenerator {
                 } else if (generatable.getWeight() > 100) {
                     throw new IllegalArgumentException("For consistency reasons weight cannot be above 100");
                 }
-                float add = generatable.getWeight();
-                totalWeight += add;
+                totalWeight += generatable.getWeight();
             }
 
             if (totalWeight == 0) {
@@ -88,11 +80,11 @@ public class GridGenerator {
         for (GridGeneratable generatable : pool) {
             cumulative += generatable.getWeight();
             if (r < cumulative) {
-                return generatable.makeNew(position, chunk);
+                return new GeneratableEntry(generatable, position);
             }
         }
 
-        return this.pool[0];
+        return new GeneratableEntry(this.pool[0], position);
     }
 
     public void addSurroundingChunks(World world, WorldChunk chunk, int size) {
@@ -108,30 +100,48 @@ public class GridGenerator {
         }
     }
 
+    public static class QueuedBlock {
+        public BlockPos position;
+        public BlockState state;
+        public QueuedBlock(BlockPos position, BlockState state) {
+            this.position = position;
+            this.state = state;
+        }
+    }
+
+    public Stack<QueuedBlock> debug_block_queue = new Stack<>();
+
+    public void onChunkLoaded(World world, WorldChunk chunk) {
+        addChunk(world, chunk);
+    }
+
     public void addChunk(World world, WorldChunk chunk) {
         if (this.chunk_list.contains(Conversion.chunkPosString(chunk.getPos()))) { return; }
         this.chunk_list.add(Conversion.chunkPosString(chunk.getPos()));
+
+        debug_block_queue.push(new QueuedBlock(Conversion.literalChunkPosToBlockPos(chunk.getPos(), 0).multiply(2).add(0,0,0), ETBMCData.BlockStates.YELLOW_WOOL));
+        debug_block_queue.push(new QueuedBlock(Conversion.literalChunkPosToBlockPos(chunk.getPos(), 0).multiply(2).add(1,0,0), ETBMCData.BlockStates.YELLOW_WOOL));
+        debug_block_queue.push(new QueuedBlock(Conversion.literalChunkPosToBlockPos(chunk.getPos(), 0).multiply(2).add(0,0,1), ETBMCData.BlockStates.YELLOW_WOOL));
+        debug_block_queue.push(new QueuedBlock(Conversion.literalChunkPosToBlockPos(chunk.getPos(), 0).multiply(2).add(1,0,1), ETBMCData.BlockStates.YELLOW_WOOL));
+
         pushGeneratablesFromChunk(chunk);
-        world.setBlockState(Conversion.literalChunkPosToBlockPos(chunk.getPos(), 32).add(0,0,0), ETBMCData.BlockStates.YELLOW_WOOL);
-        world.setBlockState(Conversion.literalChunkPosToBlockPos(chunk.getPos(), 32).add(1,0,0), ETBMCData.BlockStates.YELLOW_WOOL);
-        world.setBlockState(Conversion.literalChunkPosToBlockPos(chunk.getPos(), 32).add(0,0,1), ETBMCData.BlockStates.YELLOW_WOOL);
-        world.setBlockState(Conversion.literalChunkPosToBlockPos(chunk.getPos(), 32).add(1,0,1), ETBMCData.BlockStates.YELLOW_WOOL);
     }
 
     private void pushGeneratablesFromChunk(WorldChunk chunk) {
-        this.pushGeneratable(chunk, 0,0, 25,0);
-        this.pushGeneratable(chunk, 1,0, 25,0);
-        this.pushGeneratable(chunk, 0,1, 25,0);
-        this.pushGeneratable(chunk, 1,1, 25,0);
+        this.pushGeneratable(chunk, 0,0, 15,0);
+        this.pushGeneratable(chunk, 1,0, 15,0);
+        this.pushGeneratable(chunk, 0,1, 15,0);
+        this.pushGeneratable(chunk, 1,1, 15,0);
     }
 
     private void pushGeneratable(WorldChunk chunk, int x, int y, int tries,int attempts) {
-        if (tries <= attempts) {
-            this.buffer.push(this.pool[0].makeNew(GridPosition.fromChunkPosition(chunk.getPos()).add(x,y), chunk));
-            return;
-        }
-        if (this.buffer.push(selectNextGeneratable(GridPosition.fromChunkPosition(chunk.getPos()).add(x,y), chunk)) == null) {
-            this.pushGeneratable(chunk, x,y, tries, attempts+1);
+        if (tries >= attempts) {
+            GeneratableEntry entry = selectNextGeneratable(GridPosition.fromChunkPosition(chunk.getPos()).add(x,y));
+            if (this.buffer.push(entry.generatable, entry.position, debug_block_queue) == null) {
+                this.pushGeneratable(chunk, x,y, tries, attempts+1);
+            }
+        } else {
+            ETBMC.LOGGER.info("Failed to get a possible generatable in {} amount of tries", tries);
         }
     }
 
@@ -139,20 +149,32 @@ public class GridGenerator {
         for (int i = 0; i < this.batch_size; i++) {
             if (this.buffer.isGenerated()) { return; }
 
-            GridGeneratable generatable = this.buffer.pop();
-            if (generatable == null) {
+            GeneratableEntry entry = this.buffer.pop();
+            if (entry == null) {
                 LOGGER.warn("generatable is null : very bad");
                 return;
             }
 
-            generatable.generate(world, generatable.position);
-            this.buffer.addGenerated(generatable);
+            entry.generate(world);
+            this.buffer.addGenerated(entry, entry.position);
 
-            world.setBlockState(Conversion.literalGridPosToBlockPos(generatable.position, 32), ETBMCData.BlockStates.GREEN_WOOL);
+            world.setBlockState(Conversion.literalGridPosToBlockPos(entry.position, 3), ETBMCData.BlockStates.GREEN_WOOL);
         }
     }
 
     public String getBufferString() {
         return this.buffer.toString() + "\n" + this.chunk_list;
+    }
+
+    public static class GeneratableEntry {
+        public GridGeneratable generatable;
+        public GridPosition position;
+        public GeneratableEntry(GridGeneratable entry, GridPosition position) {
+            this.generatable = entry;
+            this.position = position;
+        }
+        public void generate(World world) {
+            this.generatable.generate(world, this.position);
+        }
     }
 }

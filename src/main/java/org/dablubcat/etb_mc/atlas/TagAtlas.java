@@ -12,7 +12,7 @@ public class TagAtlas {
         public static final TagKey<Block> NEEDS_STONE_TOOL = BlockTags.NEEDS_STONE_TOOL;
         public static final TagKey<Block> NEEDS_IRON_TOOL = BlockTags.NEEDS_IRON_TOOL;
         public static final TagKey<Block> NEEDS_DIAMOND_TOOL = BlockTags.NEEDS_DIAMOND_TOOL;
-        public static final TagKey<Block> NEEDS_NETHERITE_TOOL = TagKey.of(RegistryKeys.BLOCK, new Identifier("fabric", "needs_tool_level_4"));
+        public static final TagKey<Block> NEEDS_NETHERITE_TOOL = TagKey.of(RegistryKeys.BLOCK, Identifier.of("fabric", "needs_tool_level_4"));
 
         public static final TagKey<Block> PICKAXE_MINABLE = BlockTags.PICKAXE_MINEABLE;
         public static final TagKey<Block> AXE_MINABLE = BlockTags.AXE_MINEABLE;

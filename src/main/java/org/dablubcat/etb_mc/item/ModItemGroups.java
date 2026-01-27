@@ -16,7 +16,7 @@ import org.dablubcat.etb_mc.block.ModBlocks;
 
 public class ModItemGroups {
     public static final ItemGroup ETBMC_ITEM_GROUP = Registry.register(Registries.ITEM_GROUP,
-            new Identifier(ETBMC.MOD_ID, "etb_mc"),
+            ETBMC.getId("etb_mc"),
             FabricItemGroup.builder().displayName(Text.translatable("itemgroup.etb_mc.main"))
                     .icon(() -> new ItemStack(ModBlocks.BACKROOMS_WALL))
                     .entries((displayContext, entries) -> {

@@ -45,11 +45,59 @@ public final class GridPosition {
         );
     }
 
+    public GridPosition subtract(GridSize other) {
+        return new GridPosition(
+                this.x_pos - other.getWidth(),
+                this.y_pos - other.getHeight()
+        );
+    }
+    public GridPosition subtract(GridPosition other) {
+        return new GridPosition(
+                this.x_pos - other.x_pos,
+                this.y_pos - other.y_pos
+        );
+    }
+
+    public boolean biggerThan(GridSize size) {
+        return (this.x_pos >= size.getWidth()) || (this.y_pos >= size.getHeight());
+    }
+
+    public GridPosition invert() {
+        return new GridPosition(
+                -this.x_pos,
+                -this.y_pos
+        );
+    }
+
     public GridPosition multiply(int x, int y) {
         return new GridPosition(
                 this.getX() * x,
                 this.getY() * y
         );
+    }
+
+    public GridPosition updscale(int x, int y) {
+        if (x > this.x_pos) {
+            this.x_pos = x;
+        }
+        if (y > this.y_pos) {
+            this.y_pos = y;
+        }
+        return this;
+    }
+
+    public GridPosition addThis(int x, int y) {
+        return this.addX(x).addY(y);
+    }
+
+    public GridPosition addX(int x) {
+        this.x_pos += x;
+        return this;
+    }
+
+    public GridPosition addY(int y) {
+        this.y_pos += y;
+        return this;
     }
 
     public BlockPos blockPosition(int y) {

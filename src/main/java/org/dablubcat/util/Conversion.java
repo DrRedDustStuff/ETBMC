@@ -16,8 +16,8 @@ public class Conversion {
     public static BlockPos blockPositionFromGridPosition(GridPosition position, int y) {
         return new BlockPos(
                 position.getX() * 8,
-                position.getY() * 8,
-                y
+                y,
+                position.getY() * 8
         );
     }
 

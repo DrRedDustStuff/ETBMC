@@ -21,17 +21,12 @@ public class GridShapeStructure extends GridGeneratable {
     }
 
     @Override
-    public GridGeneratable alternativeMakeNew(GridPosition position) {
-        return new GridShapeStructure(this.structure, this.shape, this.structureHeightOffset, this.WEIGHT).setPosition(position);
-    }
-
-    @Override
     public boolean claim(GridBuffer buffer, GridPosition origin) {
         for (GridPosition offset : this.shape) {
             if (buffer.isClaimed(origin.add(offset))) {
                 return false;
             }
-            buffer.claimAt(origin.add(offset), this);
+            buffer.claimAt(origin.add(offset));
         }
         return true;
     }
@@ -40,6 +35,6 @@ public class GridShapeStructure extends GridGeneratable {
     public void generate(World world, GridPosition origin) {
         GridGeneratable.generateDebug(world, origin, this.size);
 
-        GridGeneratable.placeStructure(this.position, this.structure, world, this.structureHeightOffset);
+        GridGeneratable.placeStructure(origin, this.structureTemplate, world, this.structureHeightOffset);
     }
 }

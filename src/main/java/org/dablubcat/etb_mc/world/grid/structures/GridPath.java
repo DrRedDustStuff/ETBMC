@@ -18,17 +18,10 @@ public class GridPath extends GridGeneratable {
     }
 
     @Override
-    public GridGeneratable alternativeMakeNew(GridPosition position) {
-        return new GridPath(this.structure, this.WEIGHT).setPosition(position);
-    }
-
-    @Override
     public void generate(World world, GridPosition origin) {
-        this.generation = GridPathGeneration.random(world.getRandom());
-        GridGeneratable.generateDebug(world, this.position, this.size);
-        // this.generateDebugWall(world, this.position, this.generation);
+        GridGeneratable.generateDebug(world, origin, this.size);
 
-        GridGeneratable.placeStructure(origin, this.structure, world, 0);
+        GridGeneratable.placeStructure(origin, this.structureTemplate, world, 0);
     }
 
     private void generateDebugWall(World world, GridPosition origin, GridPathGeneration generation) {

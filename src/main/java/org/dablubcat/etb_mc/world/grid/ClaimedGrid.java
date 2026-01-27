@@ -8,12 +8,16 @@ public final class ClaimedGrid extends GridGeneratable {
     This class has no value except claiming an area and keeping other Generatables from generating there
     */
 
-    public final GridGeneratable claimer;
 
-    public ClaimedGrid(GridPosition position, GridGeneratable claimer) {
-        this.position = position;
-        this.claimer = claimer;
+    public final String claimer_position;
+
+    public ClaimedGrid(GridPosition claimer) {
+        this.claimer_position = claimer.toString();
         this.size = new GridSize(0,0);
+    }
+
+    public static GridGenerator.GeneratableEntry create(GridPosition position) {
+        return new GridGenerator.GeneratableEntry(new ClaimedGrid(position), position);
     }
 
     @Override

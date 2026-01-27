@@ -9,8 +9,10 @@ import org.dablubcat.etb_mc.ETBMC;
 
 public class ModTags {
     public static class Blocks {
+
+
         private static TagKey<Block> createTag(String name) {
-            return TagKey.of(RegistryKeys.BLOCK, new Identifier(ETBMC.MOD_ID, name));
+            return TagKey.of(RegistryKeys.BLOCK, ETBMC.getId(name));
         }
     }
 
@@ -18,7 +20,7 @@ public class ModTags {
 
 
         private static TagKey<Item> createTag(String name) {
-            return TagKey.of(RegistryKeys.ITEM, new Identifier(ETBMC.MOD_ID, name));
+            return TagKey.of(RegistryKeys.ITEM, ETBMC.getId(name));
         }
     }
 }

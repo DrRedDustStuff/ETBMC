@@ -18,24 +18,18 @@ public class GridStackingStructure extends GridStructure {
     }
 
     @Override
-    public GridGeneratable alternativeMakeNew(GridPosition position) {
-        return new GridStackingStructure(this.structure, this.size, this.stacking, this.structureHeightOffset, this.WEIGHT);
-    }
-
-    @Override
     public void generate(World world, GridPosition origin) {
-        GridGeneratable.generateDebug(world, this.position, this.size.multiply(this.stacking));
+        GridGeneratable.generateDebug(world, origin, this.size.multiply(this.stacking));
 
         for (int ix = 0; ix < this.stacking.getWidth(); ix++) {
-            GridGeneratable.placeStructure(origin.add(ix*this.size.getWidth(), 0), this.structure, world, this.structureHeightOffset);
             for (int iy = 0; iy < this.stacking.getHeight(); iy++) {
-                GridGeneratable.placeStructure(origin.add(ix*this.size.getWidth(), iy*this.size.getHeight()), this.structure, world, this.structureHeightOffset);
+                GridGeneratable.placeStructure(origin.add(ix*this.size.getWidth(), iy*this.size.getHeight()), this.structureTemplate, world, this.structureHeightOffset);
             }
         }
     }
 
     @Override
     public boolean claim(GridBuffer buffer, GridPosition origin) {
-        return buffer.claimArea(origin, this.size.multiply(this.stacking), this);
+        return buffer.claimArea(origin, this.size.multiply(this.stacking));
     }
 }

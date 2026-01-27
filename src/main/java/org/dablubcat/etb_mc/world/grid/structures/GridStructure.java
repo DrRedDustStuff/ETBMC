@@ -17,15 +17,11 @@ public class GridStructure extends GridGeneratable {
         this.structureHeightOffset = structureHeightOffset;
     }
 
-    @Override
-    public GridGeneratable alternativeMakeNew(GridPosition position) {
-        return new GridStructure(this.structure, this.size, this.structureHeightOffset, this.WEIGHT).setPosition(position);
-    }
 
     @Override
     public void generate(World world, GridPosition origin) {
-        GridGeneratable.generateDebug(world, this.position, this.size);
+        GridGeneratable.generateDebug(world, origin, this.size);
 
-        GridGeneratable.placeStructure(origin, this.structure, world, this.structureHeightOffset);
+        GridGeneratable.placeStructure(origin, this.structureTemplate, world, this.structureHeightOffset);
     }
 }

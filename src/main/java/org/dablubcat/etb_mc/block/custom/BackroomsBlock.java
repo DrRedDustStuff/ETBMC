@@ -12,6 +12,7 @@ public class BackroomsBlock extends Block {
     }
 
     @Override
+    @SuppressWarnings({"deprication"})
     public void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
         this.settings.resistance(ModDimensions.isBackroomsDimension(world) ? -1f : this.resistance);
     }

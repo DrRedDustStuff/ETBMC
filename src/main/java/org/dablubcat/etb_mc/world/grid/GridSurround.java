@@ -1,24 +1,24 @@
 package org.dablubcat.etb_mc.world.grid;
 
 public final class GridSurround {
-    public GridGeneratable nw;
-    public GridGeneratable n;
-    public GridGeneratable ne;
-    public GridGeneratable e;
-    public GridGeneratable se;
-    public GridGeneratable s;
-    public GridGeneratable sw;
-    public GridGeneratable w;
+    public GridGenerator.GeneratableEntry nw;
+    public GridGenerator.GeneratableEntry n;
+    public GridGenerator.GeneratableEntry ne;
+    public GridGenerator.GeneratableEntry e;
+    public GridGenerator.GeneratableEntry se;
+    public GridGenerator.GeneratableEntry s;
+    public GridGenerator.GeneratableEntry sw;
+    public GridGenerator.GeneratableEntry w;
 
     public GridSurround(
-            GridGeneratable nw,
-            GridGeneratable n,
-            GridGeneratable ne,
-            GridGeneratable e,
-            GridGeneratable se,
-            GridGeneratable s,
-            GridGeneratable sw,
-            GridGeneratable w
+            GridGenerator.GeneratableEntry nw,
+            GridGenerator.GeneratableEntry n,
+            GridGenerator.GeneratableEntry ne,
+            GridGenerator.GeneratableEntry e,
+            GridGenerator.GeneratableEntry se,
+            GridGenerator.GeneratableEntry s,
+            GridGenerator.GeneratableEntry sw,
+            GridGenerator.GeneratableEntry w
             ) {
         this.nw = nw;
         this.n = n;
