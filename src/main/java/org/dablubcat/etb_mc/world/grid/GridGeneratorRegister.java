@@ -2,7 +2,10 @@ package org.dablubcat.etb_mc.world.grid;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtSizeTracker;
@@ -14,6 +17,7 @@ import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.structure.StructureTemplateManager;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import org.dablubcat.etb_mc.ETBMC;
 import org.dablubcat.etb_mc.ETBMCData;
@@ -160,6 +164,21 @@ public final class GridGeneratorRegister {
 
     public static void register(MinecraftServer server) {
         loadData(server, server.getResourceManager());
+
+        ServerWorldEvents.LOAD.register((s, world) -> {
+            if (!ModDimensions.isBackroomsDimension(world)) {
+                world.setSpawnPos(new BlockPos(0, 17, 0), 0);
+            }
+        });
+
+        /*
+        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register(((player, origin, destination) ->{
+            if (ModDimensions.isMyDimension(destination, ModDimensions.BACKROOMS_LEVEL_KEY)) {
+                ETBMC.LOGGER.info("Went from {} to {} (aka backrooms)", origin.getRegistryKey(), destination.getRegistryKey());
+                player.setPosition(0, 32, 0);
+            }
+        }));
+         */
 
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             for (GridGenerator generator : generator_registry) {

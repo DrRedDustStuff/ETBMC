@@ -17,6 +17,7 @@ import java.util.Objects;
 import java.util.OptionalLong;
 
 public class ModDimensions {
+
     public static final RegistryKey<DimensionOptions> BACKROOMS_KEY = RegistryKey.of(RegistryKeys.DIMENSION,
             ETBMC.getId("backrooms"));
     public static final RegistryKey<World> BACKROOMS_LEVEL_KEY = RegistryKey.of(RegistryKeys.WORLD,

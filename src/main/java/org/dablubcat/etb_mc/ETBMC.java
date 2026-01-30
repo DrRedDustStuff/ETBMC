@@ -6,6 +6,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Identifier;
 import org.dablubcat.etb_mc.block.ModBlocks;
+import org.dablubcat.etb_mc.commands.ModCommands;
 import org.dablubcat.etb_mc.item.ModItemGroups;
 import org.dablubcat.etb_mc.item.ModItems;
 import org.dablubcat.etb_mc.world.grid.GridGeneratorRegister;
@@ -26,6 +27,7 @@ public class ETBMC implements ModInitializer {
 		ModItemGroups.register();
 		ModItems.register();
 		ModBlocks.register();
+		ModCommands.register();
 
 		ServerLifecycleEvents.SERVER_STOPPING.register(this::onServerStop);
 		ServerLifecycleEvents.SERVER_STARTING.register(this::onServerStart);
