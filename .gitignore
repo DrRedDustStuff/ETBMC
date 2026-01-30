@@ -38,3 +38,9 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+
+# models and stuff
+
+Blockbench
+src/main/resources/assets/etb_mc/textures
+src/main/resources/assets/etb_mc/models
