@@ -41,6 +41,6 @@ replay_*.log
 
 # models and stuff
 
-Blockbench
+Blockbench/
 src/main/resources/assets/etb_mc/textures
 src/main/resources/assets/etb_mc/models
