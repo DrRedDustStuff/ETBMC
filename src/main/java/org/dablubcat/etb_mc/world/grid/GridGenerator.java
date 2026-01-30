@@ -4,6 +4,7 @@ import net.fabricmc.fabric.impl.attachment.AttachmentPersistentState;
 import net.minecraft.block.BlockState;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
 import net.minecraft.world.PersistentState;
@@ -12,8 +13,10 @@ import net.minecraft.world.chunk.WorldChunk;
 import org.dablubcat.etb_mc.ETBMC;
 
 import java.util.*;
+import java.util.function.Supplier;
 
 import org.dablubcat.etb_mc.ETBMCData;
+import org.dablubcat.etb_mc.world.SeedSupplier;
 import org.dablubcat.util.Conversion;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -25,17 +28,19 @@ public class GridGenerator {
 
     public final RegistryKey<World> DIMENSION_KEY;
     private final Random random;
+    private final SeedSupplier seed;
     private ArrayList<String> chunk_list;
     private final GridBuffer buffer;
     public final GridGeneratable[] pool;
 
     private final int batch_size;
 
-    public GridGenerator(GridGeneratable[] pool, GridBuffer buffer, long seed, int batch_size, RegistryKey<World> dimension_key, String name) {
+    public GridGenerator(GridGeneratable[] pool, GridBuffer buffer, SeedSupplier seed, int batch_size, RegistryKey<World> dimension_key, String name) {
         this.pool = pool;
         this.buffer = buffer;
         this.chunk_list = new ArrayList<>();
-        this.random = new Random(seed);
+        this.seed = seed;
+        this.random = new Random(1);
 
         this.name = name;
 
@@ -58,7 +63,7 @@ public class GridGenerator {
 
     private float totalWeight = 0;
 
-    public GeneratableEntry selectNextGeneratable(GridPosition position) {
+    public GeneratableEntry selectNextGeneratable(MinecraftServer server, GridPosition position) {
         if (totalWeight == 0) {
             for (GridGeneratable generatable : this.pool) {
                 if (generatable.getWeight() < 0) {
@@ -74,6 +79,7 @@ public class GridGenerator {
             }
         }
 
+        random.setSeed(this.seed.get(server));
         float r = random.nextFloat() * totalWeight;
         float cumulative = 0f;
 
@@ -124,21 +130,21 @@ public class GridGenerator {
         debug_block_queue.push(new QueuedBlock(Conversion.literalChunkPosToBlockPos(chunk.getPos(), 0).multiply(2).add(0,0,1), ETBMCData.BlockStates.YELLOW_WOOL));
         debug_block_queue.push(new QueuedBlock(Conversion.literalChunkPosToBlockPos(chunk.getPos(), 0).multiply(2).add(1,0,1), ETBMCData.BlockStates.YELLOW_WOOL));
 
-        pushGeneratablesFromChunk(chunk);
+        pushGeneratablesFromChunk(world.getServer(), chunk);
     }
 
-    private void pushGeneratablesFromChunk(WorldChunk chunk) {
-        this.pushGeneratable(chunk, 0,0, 15,0);
-        this.pushGeneratable(chunk, 1,0, 15,0);
-        this.pushGeneratable(chunk, 0,1, 15,0);
-        this.pushGeneratable(chunk, 1,1, 15,0);
+    private void pushGeneratablesFromChunk(MinecraftServer server, WorldChunk chunk) {
+        this.pushGeneratable(server, chunk, 0,0, 15,0);
+        this.pushGeneratable(server, chunk, 1,0, 15,0);
+        this.pushGeneratable(server, chunk, 0,1, 15,0);
+        this.pushGeneratable(server, chunk, 1,1, 15,0);
     }
 
-    private void pushGeneratable(WorldChunk chunk, int x, int y, int tries,int attempts) {
+    private void pushGeneratable(MinecraftServer server, WorldChunk chunk, int x, int y, int tries,int attempts) {
         if (tries >= attempts) {
-            GeneratableEntry entry = selectNextGeneratable(GridPosition.fromChunkPosition(chunk.getPos()).add(x,y));
+            GeneratableEntry entry = selectNextGeneratable(server, GridPosition.fromChunkPosition(chunk.getPos()).add(x,y));
             if (this.buffer.push(entry.generatable, entry.position, debug_block_queue) == null) {
-                this.pushGeneratable(chunk, x,y, tries, attempts+1);
+                this.pushGeneratable(server, chunk, x,y, tries, attempts+1);
             }
         } else {
             ETBMC.LOGGER.info("Failed to get a possible generatable in {} amount of tries", tries);
@@ -147,7 +153,7 @@ public class GridGenerator {
 
     public void generateGrid(World world) {
         for (int i = 0; i < this.batch_size; i++) {
-            if (this.buffer.isGenerated()) { return; }
+            if (this.buffer.isGenerated()) return;
 
             GeneratableEntry entry = this.buffer.pop();
             if (entry == null) {

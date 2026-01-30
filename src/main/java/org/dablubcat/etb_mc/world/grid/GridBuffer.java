@@ -138,7 +138,6 @@ public class GridBuffer {
     public void claimAt(GridPosition position) {
         ClaimedGrid claim = new ClaimedGrid(position);
         this.claims.put(position, claim);
-        ETBMC.LOGGER.info("Claimed at {}", position);
     }
 
     public boolean isClaimed(GridPosition position) {
@@ -156,7 +155,6 @@ public class GridBuffer {
             for (int ix = 0; ix < size.getWidth(); ix++) {
                 if (isClaimed(origin.add(ix, iy))) {
                     delta.updscale(ix + 1, iy + 1);
-                    ETBMC.LOGGER.info("current delta is {}", delta);
                 }
             }
         }
@@ -177,7 +175,6 @@ public class GridBuffer {
             for (int ix = 0; ix < size.getWidth(); ix++) {
                 if (isClaimed(position.add(ix, iy))) {
                     debug_block_queue.add(new GridGenerator.QueuedBlock(Conversion.literalGridPosToBlockPos(position.add(ix,iy), 2), ETBMCData.BlockStates.RED_WOOL));
-                    ETBMC.LOGGER.info("tried to claim at {} but its already claimed", position);
                     return false;
                 }
             }
@@ -204,7 +201,6 @@ public class GridBuffer {
         }
 
         position = position.add(shift);
-        ETBMC.LOGGER.info("Pushed generatable {} by {}", generatable, shift);
 
         if (!generatable.claim(this, position)) { return null; };
         if (this.generated.positionList.contains(position.toString())) { return null; }
@@ -212,13 +208,11 @@ public class GridBuffer {
         this.generatables.push(new GridGenerator.GeneratableEntry(generatable, position));
 
         this.plane.upscale(position);
-        ETBMC.LOGGER.info("Pushed generatable {}", position);
         return generatable;
     }
 
     public GridGenerator.GeneratableEntry pop() {
         GridGenerator.GeneratableEntry popped = this.generatables.pop();
-        ETBMC.LOGGER.info("Popped (using) generatable at {}", popped.position.toString());
         return popped;
     }
 

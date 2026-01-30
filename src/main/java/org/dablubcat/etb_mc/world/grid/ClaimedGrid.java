@@ -21,9 +21,7 @@ public final class ClaimedGrid extends GridGeneratable {
     }
 
     @Override
-    public void generate(World world, GridPosition origin) {
-        ETBMC.LOGGER.info("Generated Claimed at {}", origin);
-    }
+    public void generate(World world, GridPosition origin) {}
 
     public final boolean CLAIM = true;
 }
