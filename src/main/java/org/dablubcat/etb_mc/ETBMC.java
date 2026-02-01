@@ -37,7 +37,7 @@ public class ETBMC implements ModInitializer {
 		try {
 			saveStuff(server);
 		} catch (IOException e) {
-			throw new RuntimeException(e);
+			return;
 		}
 	}
 
@@ -45,7 +45,7 @@ public class ETBMC implements ModInitializer {
 		try {
 			loadStuff(server);
 		} catch (IOException e) {
-			throw new RuntimeException(e);
+			return;
 		}
 	}
 

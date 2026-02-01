@@ -1,0 +1,5 @@
+{
+  "seed": "world",
+  "batch_size": 4,
+  "pool_id": "poolrooms_pool"
+}

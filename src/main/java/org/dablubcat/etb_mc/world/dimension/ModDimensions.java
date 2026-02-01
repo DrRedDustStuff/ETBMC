@@ -25,8 +25,31 @@ public class ModDimensions {
     public static final RegistryKey<DimensionType> BACKROOMS_TYPE = RegistryKey.of(RegistryKeys.DIMENSION_TYPE,
             ETBMC.getId("backrooms_type"));
 
+    public static final RegistryKey<DimensionOptions> POOLROOMS_KEY = RegistryKey.of(RegistryKeys.DIMENSION,
+            ETBMC.getId("poolrooms"));
+    public static final RegistryKey<World> POOLROOMS_LEVEL_KEY = RegistryKey.of(RegistryKeys.WORLD,
+            ETBMC.getId("poolrooms"));
+    public static final RegistryKey<DimensionType> POOLROOMS_TYPE = RegistryKey.of(RegistryKeys.DIMENSION_TYPE,
+            ETBMC.getId("poolrooms_type"));
+
     public static void bootstrapType(Registerable<DimensionType> context) {
         context.register(BACKROOMS_TYPE, new DimensionType(
+                OptionalLong.of(0),
+                false,
+                false,
+                false,
+                false,
+                16,
+                true,
+                false,
+                0,
+                256, 256,
+                BlockTags.INFINIBURN_OVERWORLD,
+                DimensionTypes.OVERWORLD_ID,
+                1.0f,
+                new DimensionType.MonsterSettings(false, false, UniformIntProvider.create(0, 0), 0)
+        ));
+        context.register(POOLROOMS_TYPE, new DimensionType(
                 OptionalLong.of(0),
                 false,
                 false,

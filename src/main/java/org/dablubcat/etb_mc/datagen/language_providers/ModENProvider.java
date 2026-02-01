@@ -3,7 +3,6 @@ package org.dablubcat.etb_mc.datagen.language_providers;
 import net.fabricmc.fabric.api.datagen.v1.FabricDataOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricLanguageProvider;
 import net.minecraft.registry.RegistryWrapper;
-import net.minecraft.util.Identifier;
 import org.dablubcat.etb_mc.block.ModBlocks;
 import org.dablubcat.etb_mc.item.ModItemGroups;
 import org.dablubcat.etb_mc.item.ModItems;
@@ -29,6 +28,7 @@ public class ModENProvider extends FabricLanguageProvider {
 
     public void generateMiscTranslations(TranslationBuilder builder) {
         builder.add(ModItemGroups.ETBMC_ITEM_GROUP_KEY, "Escape the Backrooms");
+        builder.add("command.etb_mc.showcase_text", "Showcase set to {}");
     }
 
     @Override

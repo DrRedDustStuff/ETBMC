@@ -1,19 +1,15 @@
 package org.dablubcat.etb_mc.world.grid;
 
-import net.fabricmc.fabric.impl.attachment.AttachmentPersistentState;
 import net.minecraft.block.BlockState;
-import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.PersistentState;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.WorldChunk;
 import org.dablubcat.etb_mc.ETBMC;
 
 import java.util.*;
-import java.util.function.Supplier;
 
 import org.dablubcat.etb_mc.ETBMCData;
 import org.dablubcat.etb_mc.world.SeedSupplier;
@@ -31,16 +27,16 @@ public class GridGenerator {
     private final SeedSupplier seed;
     private ArrayList<String> chunk_list;
     private final GridBuffer buffer;
-    public final GridGeneratable[] pool;
+    public final List<GridGeneratable> pool;
 
     private final int batch_size;
 
-    public GridGenerator(GridGeneratable[] pool, GridBuffer buffer, SeedSupplier seed, int batch_size, RegistryKey<World> dimension_key, String name) {
+    public GridGenerator(List<GridGeneratable> pool, GridBuffer buffer, SeedSupplier seed, int batch_size, RegistryKey<World> dimension_key, String name) {
         this.pool = pool;
         this.buffer = buffer;
         this.chunk_list = new ArrayList<>();
         this.seed = seed;
-        this.random = new Random(1);
+        this.random = new Random(0);
 
         this.name = name;
 
@@ -63,6 +59,8 @@ public class GridGenerator {
 
     private float totalWeight = 0;
 
+    private boolean gotten = false;
+
     public GeneratableEntry selectNextGeneratable(MinecraftServer server, GridPosition position) {
         if (totalWeight == 0) {
             for (GridGeneratable generatable : this.pool) {
@@ -79,18 +77,22 @@ public class GridGenerator {
             }
         }
 
-        random.setSeed(this.seed.get(server));
+        if (!gotten) {
+            random.setSeed(this.seed.get(server));
+            gotten = true;
+        }
+
         float r = random.nextFloat() * totalWeight;
         float cumulative = 0f;
 
         for (GridGeneratable generatable : pool) {
             cumulative += generatable.getWeight();
-            if (r < cumulative) {
+            if (r <= cumulative) {
                 return new GeneratableEntry(generatable, position);
             }
         }
 
-        return new GeneratableEntry(this.pool[0], position);
+        return new GeneratableEntry(this.pool.getFirst(), position);
     }
 
     public void addSurroundingChunks(World world, WorldChunk chunk, int size) {
@@ -134,10 +136,11 @@ public class GridGenerator {
     }
 
     private void pushGeneratablesFromChunk(MinecraftServer server, WorldChunk chunk) {
-        this.pushGeneratable(server, chunk, 0,0, 15,0);
-        this.pushGeneratable(server, chunk, 1,0, 15,0);
-        this.pushGeneratable(server, chunk, 0,1, 15,0);
-        this.pushGeneratable(server, chunk, 1,1, 15,0);
+        int tries = 25;
+        this.pushGeneratable(server, chunk, 0,0, tries,0);
+        this.pushGeneratable(server, chunk, 1,0, tries,0);
+        this.pushGeneratable(server, chunk, 0,1, tries,0);
+        this.pushGeneratable(server, chunk, 1,1, tries,0);
     }
 
     private void pushGeneratable(MinecraftServer server, WorldChunk chunk, int x, int y, int tries,int attempts) {
@@ -146,9 +149,11 @@ public class GridGenerator {
             if (this.buffer.push(entry.generatable, entry.position, debug_block_queue) == null) {
                 this.pushGeneratable(server, chunk, x,y, tries, attempts+1);
             }
-        } else {
-            ETBMC.LOGGER.info("Failed to get a possible generatable in {} amount of tries", tries);
         }
+    }
+
+    public void push(GridGeneratable generatable, GridPosition position) {
+        this.buffer.push(generatable, position, debug_block_queue);
     }
 
     public void generateGrid(World world) {

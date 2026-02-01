@@ -2,10 +2,8 @@ package org.dablubcat.etb_mc.world.grid;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
-import net.fabricmc.fabric.api.entity.event.v1.ServerEntityWorldChangeEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerWorldEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtSizeTracker;
@@ -43,25 +41,33 @@ public final class GridGeneratorRegister {
     // constants
     public static final float IMPOSSIBLE = 0f;
     public static final float VERY_LIKELY = 100f;
+    private static final GridGeneratable DEBUG_PATH = path("path_debug", IMPOSSIBLE);
 
-    public static final Dict<String, GridGeneratable[]> pool_registry = new Dict<>();
+    public static final Dict<String, List<GridGeneratable>> pool_registry = new Dict<>();
 
     public static final ArrayList<GridGenerator> generator_registry = new ArrayList<>();
     public static final ArrayList<Identifier> generator_entries = new ArrayList<>();
 
-    public static final GridGeneratable[] BACKROOMS_POOL = registerGeneratablePool("backrooms_pool",
-            path("backrooms_path_debug", IMPOSSIBLE),
-            path("backrooms_path_1", 15f),
+    public static final List<GridGeneratable> BACKROOMS_POOL = registerGeneratablePool("backrooms_pool",
+            structure("backrooms/start_structure", 4, 4, IMPOSSIBLE),
 
-            structure("backrooms_structure_1", 2, 2, 12f),
+            path("backrooms/path_1", 15f),
 
-            structure("backrooms_pitfalls",  4,4, -11,0.2f),
-            structure("backrooms_pitfalls_bottom", 4, 4, 0.4f));
+            structure("backrooms/structure_1", 2, 2, 12f),
 
-    // public static final GridGenerator BACKROOMS_GENERATOR = registerGenerator("backrooms", BACKROOMS_POOL, 1, 4);
+            structure("backrooms/pitfalls",  4,4, -11,0.2f),
+            structure("backrooms/pitfalls_bottom", 4, 4, 0.4f)
+    );
+
+    public static final List<GridGeneratable> POOLROOMS_POOL = registerGeneratablePool("poolrooms_pool",
+            structure("backrooms/start_structure", 4, 4, IMPOSSIBLE),
+
+            path("backrooms/path_1", 1f)
+    );
 
     public static void registerGenerators() {
         registerGenerator(ETBMC.getId("backrooms"));
+        registerGenerator(ETBMC.getId("poolrooms"));
     }
 
     private static void loadData(MinecraftServer server, ResourceManager rm) {
@@ -104,10 +110,17 @@ public final class GridGeneratorRegister {
                             seed = server -> 1L;
                         }
 
-                        registerGenerator(generator_id.getPath(),
-                                pool_registry.get(data.get("pool_id").getAsString()),
+                        List<GridGeneratable> pool = pool_registry.get(data.get("pool_id").getAsString());
+                        GridGeneratable root = pool.get(1);
+
+                        GridGenerator generator = registerGenerator(generator_id.getPath(),
+                                pool,
                                 seed,
                                 data.has("batch_size") ? data.get("batch_size").getAsInt() : 4);
+                        generator.push(root,
+                                        new GridPosition(0,0)
+                                                .subtract(root.size.half())
+                                );
                         GENERATOR_LOGGER.info("Registered generator '{}'", generator_id.getPath());
                     }
                 }
@@ -125,7 +138,7 @@ public final class GridGeneratorRegister {
         StructureTemplateManager stm = server.getStructureTemplateManager();
 
         for (GridGenerator generator : generator_registry) {
-            STRUCTURE_LOGGER.info("loading structures for generator {}", generator.name);
+            STRUCTURE_LOGGER.info("loading structures for generator {}\nwith pool: {}", generator.name, generator.pool);
             for (GridGeneratable generatable : generator.pool) {
                 loadStructureForGenerator(generatable, generator, rm, stm);
             }
@@ -171,15 +184,6 @@ public final class GridGeneratorRegister {
             }
         });
 
-        /*
-        ServerEntityWorldChangeEvents.AFTER_PLAYER_CHANGE_WORLD.register(((player, origin, destination) ->{
-            if (ModDimensions.isMyDimension(destination, ModDimensions.BACKROOMS_LEVEL_KEY)) {
-                ETBMC.LOGGER.info("Went from {} to {} (aka backrooms)", origin.getRegistryKey(), destination.getRegistryKey());
-                player.setPosition(0, 32, 0);
-            }
-        }));
-         */
-
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             for (GridGenerator generator : generator_registry) {
                 if (ModDimensions.isMyDimension(world, generator.DIMENSION_KEY)) {
@@ -205,9 +209,7 @@ public final class GridGeneratorRegister {
 
         String path = ETBMCData.IS_DEDICATED_SERVER ? "./world/data/backrooms/" : "./data/backrooms/";
         ETBMC.LOGGER.info("Saving backrooms files to {}", path);
-        if (!new File(path).mkdirs()) {
-            ETBMC.LOGGER.error("Failed to make directory :(");
-        }
+        Files.createDirectory(Path.of(path));
         for (GridGenerator generator : generator_registry) {
             FileWriter fileWriter = new FileWriter(path+generator.name+".dat");
             fileWriter.write(generator.getBufferString());
@@ -228,21 +230,30 @@ public final class GridGeneratorRegister {
         }
     }
 
-    public static GridGeneratable[] registerGeneratablePool(String name, GridGeneratable... pool) {
+
+    public static List<GridGeneratable> registerBasicGeneratablePool(String name, List<GridGeneratable> pool) {
         return pool_registry.put(name, pool);
+    }
+
+    public static List<GridGeneratable> registerGeneratablePool(String name, GridGeneratable root, GridGeneratable... pool) {
+        ArrayList<GridGeneratable> al = new ArrayList<>();
+        al.add(DEBUG_PATH);
+        al.add(root);
+        al.addAll(Arrays.stream(pool).toList());
+        return registerBasicGeneratablePool(name, al.stream().toList());
     }
 
     public static void registerGenerator(Identifier id) {
         generator_entries.add(id);
     }
 
-    public static GridGenerator registerGenerator(String name, GridGeneratable[] pool, GridBuffer buffer, SeedSupplier seed, int batch_size, RegistryKey<World> dimension_key) {
+    public static GridGenerator registerGenerator(String name, List<GridGeneratable> pool, GridBuffer buffer, SeedSupplier seed, int batch_size, RegistryKey<World> dimension_key) {
         GridGenerator generator = new GridGenerator(pool, buffer, seed, batch_size, dimension_key, name);
         generator_registry.add(generator);
         return generator;
     }
 
-    public static GridGenerator registerGenerator(String name, GridGeneratable[] pool, SeedSupplier seed, int batch_size) {
+    public static GridGenerator registerGenerator(String name, List<GridGeneratable> pool, SeedSupplier seed, int batch_size) {
         return registerGenerator(
                 name,
                 pool,

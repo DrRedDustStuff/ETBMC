@@ -3,9 +3,10 @@
 	"id": "etb_mc",
 	"version": "${version}",
 	"name": "Escape the Backrooms Minecraft",
-	"description": "Its about whoppers",
+	"description": "This mod adds Backrooms generators",
 	"authors": [
-		"DaBlubcat"
+		"DaBlubcat",
+		"Hit"
 	],
 	"contact": {
 		"homepage": "https://fabricmc.net/",

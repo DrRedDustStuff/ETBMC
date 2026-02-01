@@ -1,14 +1,10 @@
 package org.dablubcat.etb_mc.world.grid;
 
-import net.minecraft.entity.passive.PandaEntity;
 import org.dablubcat.etb_mc.ETBMC;
 import org.dablubcat.etb_mc.ETBMCData;
-import org.dablubcat.etb_mc.world.grid.structures.GridPath;
-import org.dablubcat.etb_mc.world.grid.structures.GridStructure;
 import org.dablubcat.util.Conversion;
 import org.jetbrains.annotations.NotNull;
 
-import java.sql.Array;
 import java.util.*;
 
 public class GridBuffer {
@@ -81,7 +77,7 @@ public class GridBuffer {
 
     @Override
     public String toString() {
-        return this.generated.toString() + "\n" + this.claims.toString();
+        return this.generated + "\n" + this.claims;
     }
 
     public void loadString(String[] generatedAndClaims) {
@@ -93,7 +89,7 @@ public class GridBuffer {
         }
         for (String claimedPosition : claims) {
             if (Objects.equals(claimedPosition, "")) {
-                this.claims.put(claimedPosition, new ClaimedGrid(GridPosition.fromString(claimedPosition)));
+                this.claims.put(claimedPosition, claim);
             }
         }
     }
@@ -135,17 +131,14 @@ public class GridBuffer {
         return entry;
     }
 
+    public static final ClaimedGrid claim = new ClaimedGrid();
+
     public void claimAt(GridPosition position) {
-        ClaimedGrid claim = new ClaimedGrid(position);
         this.claims.put(position, claim);
     }
 
     public boolean isClaimed(GridPosition position) {
         return this.claims.get(position) != null;
-    }
-
-    public String getClaimer(GridPosition position) {
-        return this.claims.get(position).claimer_position;
     }
 
     public GridPosition getShift(GridPosition origin, GridSize size) {
@@ -154,7 +147,7 @@ public class GridBuffer {
         for (int iy = 0; iy < size.getHeight(); iy++) {
             for (int ix = 0; ix < size.getWidth(); ix++) {
                 if (isClaimed(origin.add(ix, iy))) {
-                    delta.updscale(ix + 1, iy + 1);
+                    delta.updscale(ix, iy);
                 }
             }
         }
@@ -192,7 +185,10 @@ public class GridBuffer {
 
     public GridGeneratable push(GridGeneratable generatable, GridPosition position, Stack<GridGenerator.QueuedBlock> debug_block_queue) {
         this.debug_block_queue = debug_block_queue;
-        if (generatable == null) { return null; }
+        if (generatable == null) {
+            ETBMC.LOGGER.info("Generatable is NULL");
+            return null;
+        }
 
         GridPosition shift = getShift(position, generatable.size);
 

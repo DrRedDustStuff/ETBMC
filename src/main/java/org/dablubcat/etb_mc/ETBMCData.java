@@ -12,4 +12,6 @@ public class ETBMCData {
     }
 
     public static boolean IS_DEDICATED_SERVER;
+
+    public static boolean SHOWCASE_ENABLED = false;
 }

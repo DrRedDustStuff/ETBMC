@@ -30,38 +30,32 @@ public class BackroomsWallBlock extends BackroomsBlock {
     }
 
     @Override
-    public void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
-        super.onBlockAdded(state, world, pos, oldState, notify);
-        BlockState blockStateBelow = world.getBlockState(pos.down(1));
-        if (!blockStateBelow.isOf(ModBlocks.BACKROOMS_WALL)) { world.setBlockState(pos, getDefaultState().with(IS_BOTTOM, true)); }
-        BlockState blockStateAbove = world.getBlockState(pos.up(1));
-        if (blockStateAbove.isOf(ModBlocks.BACKROOMS_WALL)) { world.setBlockState(pos.up(1), getDefaultState().with(IS_BOTTOM, false)); }
+    protected void neighborUpdate(BlockState state, World world, BlockPos pos, Block sourceBlock, BlockPos sourcePos, boolean notify) {
+        this.update(world, pos);
+
+        super.neighborUpdate(state, world, pos, sourceBlock, sourcePos, notify);
     }
 
     @Override
-    @SuppressWarnings({"deprication"})
-    public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState newState, boolean moved) {
-        super.onStateReplaced(state, world, pos, newState, moved);
-        BlockState blockStateAbove = world.getBlockState(pos.up(1));
-        if (blockStateAbove.isOf(ModBlocks.BACKROOMS_WALL)) { world.setBlockState(pos.up(1), getDefaultState().with(IS_BOTTOM, true)); }
+    public void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState oldState, boolean notify) {
+        if (!oldState.isOf(state.getBlock())) {
+            super.onBlockAdded(state, world, pos, oldState, notify);
+            this.update(world, pos);
+        }
+    }
+
+    private void update(World world, BlockPos pos) {
+        world.setBlockState(pos, getDefaultState()
+                .with(IS_BOTTOM, isBottom(world, pos)));
+    }
+
+    private boolean isBottom(World world, BlockPos pos) {
+        return world.getBlockState(pos.down(1)).isOf(ModBlocks.BACKROOMS_CARPET);
     }
 
     @Override
     @SuppressWarnings({"deprication"})
     public VoxelShape getCullingShape(BlockState state, BlockView world, BlockPos pos) {
         return SHAPE;
-    }
-
-    @Override
-    @SuppressWarnings({"deprication"})
-    public boolean isSideInvisible(BlockState state, BlockState stateFrom, Direction direction) {
-        return !isSideVisible(state, stateFrom, direction);
-    }
-
-    private boolean isSideVisible(BlockState state, BlockState stateFrom, Direction direction) {
-        if (!state.isOf(ModBlocks.BACKROOMS_WALL) || !state.get(IS_BOTTOM)) {
-            return !super.isSideInvisible(state, stateFrom, direction);
-        }
-        return !stateFrom.isOf(Blocks.AIR);
     }
 }

@@ -13,7 +13,7 @@ public class GridPath extends GridGeneratable {
 
     public GridPath(@Nullable Identifier structure, float weight) {
         this.structure = structure;
-        this.size = new GridSize(1,1);
+        this.size = GridSize.ONE;
         this.WEIGHT = weight;
     }
 

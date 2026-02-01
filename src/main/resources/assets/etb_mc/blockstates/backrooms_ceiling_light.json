@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "etb_mc:block/backrooms_ceiling_light"
+      "model": "etb_mc:block/backrooms/ceiling_light"
     }
   }
 }

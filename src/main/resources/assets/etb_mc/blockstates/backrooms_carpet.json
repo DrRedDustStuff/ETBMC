@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "etb_mc:block/backrooms_carpet"
+      "model": "etb_mc:block/backrooms/carpet"
     }
   }
 }

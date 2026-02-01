@@ -6,5 +6,6 @@ public class ModCommands {
     public static void register() {
         ETBMC.LOGGER.info("Registering Commands");
         NoclipCommand.register();
+        ShowcaseModeCommand.register();
     }
 }
