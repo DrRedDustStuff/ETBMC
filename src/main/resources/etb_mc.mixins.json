@@ -1,11 +1,12 @@
 {
 	"required": true,
 	"package": "org.dablubcat.etb_mc.mixin",
-	"compatibilityLevel": "JAVA_17",
-	"mixins": [],
-	"injectors": {
-		"defaultRequire": 1
-	},
+	"compatibilityLevel": "JAVA_21",
+	"mixins": [
+		"DebugHudMixin",
+		"CameraMixin",
+		"ClientMixin"
+	],
 	"overwrites": {
 		"requireAnnotations": true
 	}

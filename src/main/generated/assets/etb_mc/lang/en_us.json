@@ -4,7 +4,9 @@
   "block.etb_mc.backrooms_ceiling_tile": "Ceiling Tile",
   "block.etb_mc.backrooms_pitfalls": "Pitfalls Block",
   "block.etb_mc.backrooms_wall": "Backrooms Wall",
+  "block.etb_mc.poolrooms_tiles": "Poolrooms Tiles",
   "command.etb_mc.showcase_text": "Showcase set to {}",
   "item.etb_mc.wallpaper_item": "Torn Wallpaper",
-  "itemgroup.etb_mc.main": "Escape the Backrooms"
+  "itemgroup.etb_mc.main": "Escape the Backrooms",
+  "sounds.etb_mc.backrooms_light_noise": "Light hum"
 }

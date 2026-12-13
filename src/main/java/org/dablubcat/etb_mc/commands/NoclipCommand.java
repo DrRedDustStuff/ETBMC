@@ -23,6 +23,7 @@ public class NoclipCommand {
         CommandRegistrationCallback.EVENT.register(((dispatcher, registryAccess, environment) -> {
             dispatcher.register(
                     literal("noclip")
+                            .requires(source -> source.hasPermissionLevel(2))
                             .requires(source -> source.hasPermissionLevel(Constant.PermissionLevel.FULL_OPS))
                             .then(argument("level", DimensionArgumentType.dimension())
                                     .executes(NoclipCommand::execute)

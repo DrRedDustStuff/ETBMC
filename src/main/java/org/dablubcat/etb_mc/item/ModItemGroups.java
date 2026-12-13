@@ -20,12 +20,21 @@ public class ModItemGroups {
             FabricItemGroup.builder().displayName(Text.translatable("itemgroup.etb_mc.main"))
                     .icon(() -> new ItemStack(ModBlocks.BACKROOMS_WALL))
                     .entries((displayContext, entries) -> {
-                        entries.add(ModBlocks.BACKROOMS_WALL);
-                        entries.add(ModBlocks.BACKROOMS_CARPET);
-                        entries.add(ModBlocks.BACKROOMS_PITFALLS);
-                        entries.add(ModItems.WALLPAPER_ITEM);
+                        // Backrooms blocks
                         entries.add(ModBlocks.BACKROOMS_CEILING_TILE);
                         entries.add(ModBlocks.BACKROOMS_CEILING_LIGHT);
+                        entries.add(ModBlocks.BACKROOMS_WALL);
+                        entries.add(ModBlocks.BACKROOMS_CARPET);
+                        // Special Backrooms blocks
+                        entries.add(ModBlocks.BACKROOMS_PITFALLS);
+                        entries.add(ModBlocks.NOCLIP_BLOCK);
+
+                        // Backrooms Items
+                        entries.add(ModItems.WALLPAPER_ITEM);
+
+
+                        // Poolrooms Blocks
+                        entries.add(ModBlocks.POOLROOMS_TILES);
                     })
                     .build());
 

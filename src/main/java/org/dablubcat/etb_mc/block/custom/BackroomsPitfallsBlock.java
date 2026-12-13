@@ -5,13 +5,17 @@ import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.ShapeContext;
+import net.minecraft.entity.Entity;
 import net.minecraft.state.StateManager;
 import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.state.property.DirectionProperty;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import org.dablubcat.etb_mc.ETBMC;
 import org.dablubcat.etb_mc.block.ModBlocks;
 
 public class BackroomsPitfallsBlock extends BackroomsBlock {
@@ -23,6 +27,12 @@ public class BackroomsPitfallsBlock extends BackroomsBlock {
     public static final BooleanProperty V = BooleanProperty.of("v");
     public static final BooleanProperty IS_TOP = BooleanProperty.of("is_top");
 
+    @Override
+    public void onSteppedOn(World world, BlockPos pos, BlockState state, Entity entity) {
+        ETBMC.LOGGER.info("Stepped on pitfalls {} pos {}", entity, pos);
+        super.onSteppedOn(world, pos, state, entity);
+    }
+
     public BackroomsPitfallsBlock(Settings settings) {
         super(settings);
         setDefaultState(this.getStateManager().getDefaultState().with(H, true).with(V, true).with(IS_TOP, true));
@@ -30,6 +40,7 @@ public class BackroomsPitfallsBlock extends BackroomsBlock {
 
     @Override
     protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+        super.appendProperties(builder);
         builder.add(H);
         builder.add(V);
         builder.add(IS_TOP);

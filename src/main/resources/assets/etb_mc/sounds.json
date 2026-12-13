@@ -1,0 +1,12 @@
+{
+  "backrooms_light_noise": {
+    "subtitle": "sounds.etb_mc.backrooms_light_noise",
+    "sounds": [
+      "etb_mc:backrooms_light_noise"
+    ]
+  },
+  "background_noise": {
+    "subtitle": "sound.etb_mc.background_noise",
+    "sounds": ["etb_mc:background_noise"]
+  }
+}

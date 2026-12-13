@@ -24,11 +24,14 @@ public class ModENProvider extends FabricLanguageProvider {
         builder.add(ModBlocks.BACKROOMS_PITFALLS, "Pitfalls Block");
         builder.add(ModBlocks.BACKROOMS_CEILING_TILE, "Ceiling Tile");
         builder.add(ModBlocks.BACKROOMS_CEILING_LIGHT, "Ceiling Light");
+
+        builder.add(ModBlocks.POOLROOMS_TILES, "Poolrooms Tiles");
     }
 
     public void generateMiscTranslations(TranslationBuilder builder) {
         builder.add(ModItemGroups.ETBMC_ITEM_GROUP_KEY, "Escape the Backrooms");
         builder.add("command.etb_mc.showcase_text", "Showcase set to {}");
+        builder.add("sounds.etb_mc.backrooms_light_noise", "Light hum");
     }
 
     @Override

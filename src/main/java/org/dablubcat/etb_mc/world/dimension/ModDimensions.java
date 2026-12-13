@@ -67,12 +67,12 @@ public class ModDimensions {
         ));
     }
 
-    public static boolean isMyDimension(World world, RegistryKey<World> dimension) {
+    public static boolean isDimension(World world, RegistryKey<World> dimension) {
         return world.getRegistryKey().equals(dimension);
     }
 
     public static boolean isBackroomsDimension(World world) {
-        return (Objects.equals(world.getRegistryKey().getRegistry().getNamespace(), "etb_mc"));
+        return (Objects.equals(world.getRegistryKey().getValue().getNamespace(), "etb_mc"));
     }
 
 }

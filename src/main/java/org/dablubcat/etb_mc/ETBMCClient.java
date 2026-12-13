@@ -6,6 +6,5 @@ public class ETBMCClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         ETBMCData.IS_DEDICATED_SERVER = false;
-
     }
 }
